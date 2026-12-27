@@ -74,6 +74,9 @@ sup{line-height:0;font-size:.7rem}sup a{text-decoration:none;font-weight:600;pad
 .pad{padding:18px 20px}
 input,select,textarea{font:inherit;color:inherit;min-height:44px;border:0;border-radius:12px;background:var(--fill);padding:10px 14px;width:100%}.row select{width:auto;background:none;color:var(--label2);text-align:right;padding:10px 0;-webkit-appearance:none;appearance:none;text-align-last:right}
 .in{animation:in .32s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{transform:translateX(28px);opacity:0}}
+.tag{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--link);font-size:.765rem;font-weight:600}
+.sw{width:63px;height:28px;border-radius:99px;background:var(--fill);position:relative;flex:none;transition:background .2s}.sw::after{content:"";position:absolute;top:2px;left:2px;width:38px;height:24px;border-radius:99px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .2s}.sw.on{background:var(--green)}.sw.on::after{transform:translateX(21px)}
+.row .ri{width:110px;background:none;text-align:right;padding:10px 0;min-height:44px}
 /* Sheet, Hinweis */
 dialog{border:0;padding:0;color:var(--label);background:none;max-width:none;max-height:none;margin:0;overflow:visible}dialog::backdrop{background:rgba(0,0,0,.32)}
 #sheet{position:fixed;inset:auto 0 0;width:100%;max-width:640px;margin:0 auto}
@@ -96,6 +99,9 @@ dialog{border:0;padding:0;color:var(--label);background:none;max-width:none;max-
 .tap{width:min(270px,70vw);aspect-ratio:1;border-radius:50%;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:10px 0 18px}
 .ring{position:relative;width:min(290px,74vw);aspect-ratio:1;display:grid;place-items:center;margin:8px 0 14px}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:9;stroke:var(--fill)}.ring circle+circle{stroke:#ff9230;stroke-linecap:round}.ring .big{font-size:min(5.2rem,22vw)}
 .sum{width:100%;background:#1c1c1e;border-radius:26px;margin-top:22px}.sum .row::before{border-color:rgba(84,84,88,.6)!important}
+.lnk{min-height:44px;color:#4db1ff;font-size:.882rem;padding:0 12px}
+.live{width:104px;height:104px;border-radius:50%;overflow:hidden;background:#1c1c1e;border:4px solid rgba(118,118,128,.5);transition:border-color .2s;flex:none}.live.see{border-color:#30d158}.live video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}.live.ok{width:64px;height:64px;border-width:3px}
+#run .seg [aria-pressed=true]{background:#636366;color:#fff}
 .badge{width:84px;height:84px;border-radius:50%;background:#30d158;color:#000;display:grid;place-items:center;margin-bottom:10px;animation:pop .4s}.badge svg{width:46px;height:46px;stroke-width:3}
 </style>
 <main id="app"></main><nav id="tabs" aria-label="Bereiche"></nav><section id="run" hidden aria-label="Training"></section><dialog id="sheet" aria-labelledby="sht"></dialog><dialog id="dlg" role="alertdialog"></dialog>
@@ -121,7 +127,14 @@ const SRC=[
 ['ple','Unterarm-Plank über 1, 2 und 3 min','15 Trainierte; nennt EMG-Werte früherer Studien','https://pmc.ncbi.nlm.nih.gov/articles/PMC9365105'],
 ['iso','Blutdruck bei isometrischen Übungen','Systematische Übersicht mit Metaanalyse','https://pmc.ncbi.nlm.nih.gov/articles/PMC11273125'],
 ['rie','Riebe et al. 2015','ACSM-Konsens zur Gesundheitsprüfung vor dem Training','https://digitalcommons.uri.edu/kinesiology_facpubs/180'],
-['acb','ACSM-Merkblatt zum Trainingsbeginn','Warnzeichen und ärztliche Freigabe','https://acsm.org/docs/default-source/files-for-resource-library/cpi-who-needs-a-stress-test-before-exercising-brochure.pdf']];
+['acb','ACSM-Merkblatt zum Trainingsbeginn','Warnzeichen und ärztliche Freigabe','https://acsm.org/docs/default-source/files-for-resource-library/cpi-who-needs-a-stress-test-before-exercising-brochure.pdf'],
+['acs9','ACSM-Positionspapier 2009','Empfehlungen zur Steigerung; älter als das Papier von 2026','https://pubmed.ncbi.nlm.nih.gov/19204579/'],
+['ral','Wochensätze und Kraftzuwachs, 2017','Metaanalyse in Sports Medicine','https://pmc.ncbi.nlm.nih.gov/articles/PMC5684266'],
+['lop','Last, Muskelaufbau und Kraft bei Training bis zum Versagen','Netzwerk-Metaanalyse mit gesunden Erwachsenen','https://pmc.ncbi.nlm.nih.gov/articles/PMC8126497'],
+['plo','Plotkin et al. 2022','Randomisierte Studie, 43 Trainierte, 8 Wochen: mehr Last oder mehr Wiederholungen','https://pubmed.ncbi.nlm.nih.gov/36199287/'],
+['sin','Singer et al. 2024','Bayessche Metaanalyse zu Satzpausen, 9 Studien','https://pubmed.ncbi.nlm.nih.gov/39205815/'],
+['mor','Morán-Navarro et al. 2017','Erholung nach Training mit und ohne Muskelversagen, 10 trainierte Männer','https://pubmed.ncbi.nlm.nih.gov/28965198/'],
+['nor','Normwerte Muskelfitness, Norwegen 2016','Querschnittsstudie, 726 Erwachsene von 20 bis 64 Jahren','https://pmc.ncbi.nlm.nih.gov/articles/PMC5116214/']];
 const r=(...k)=>'<sup>'+k.map(x=>{const i=SRC.findIndex(s=>s[0]===x);return `<a href="${SRC[i][3]}" target="_blank" rel="noopener" aria-label="Quelle: ${SRC[i][1]}">${i+1}</a>`}).join(' ')+'</sup>';
 
 /* ---------- Übungen, Varianten, Ziele ---------- */
@@ -147,7 +160,7 @@ plkn:['plank','Knie-Plank','Unterarme und Knie am Boden'],pl:['plank','Plank','U
 const isT=v=>V[v][0]==='plank',unit=v=>isT(v)?'s':v==='spl'?'je Bein':'Wdh.',amt=(v,n)=>isT(v)?`${n} s`:`${n}`,goalTxt=(v,n)=>isT(v)?`${n} Sekunden ${V[v][1]}`:`${n} ${V[v][1]}`;
 
 /* ---------- Speicher ---------- */
-const KEY='drei-uebungen-v1',fresh=()=>({v:1,plans:{},log:[],reached:[],run:null,rest:{},backup:0,safe:false});
+const KEY='drei-uebungen-v1',fresh=()=>({v:1,plans:{},log:[],reached:[],run:null,rest:{},backup:0,safe:false,me:null,cnt:{mode:'cam',say:true,seen:false}});
 let S=fresh(),storeOK=true;
 const valid=o=>{
   const num=(x,min=0,max=1e6)=>typeof x==='number'&&isFinite(x)&&x>=min&&x<=max,own=(m,k)=>Object.prototype.hasOwnProperty.call(m,k);
@@ -157,7 +170,9 @@ const valid=o=>{
   for(const g of o.reached)if(g&&own(V,g.v)&&num(g.g,1)&&num(g.ts,0,9e15))s.reached.push({v:g.v,g:g.g,ts:g.ts});
   for(const e in EX){const p=o.plans[e];if(p&&own(V,p.v)&&V[p.v][0]===e&&num(p.g,1)&&num(p.cur)&&num(p.start))s.plans[e]={v:p.v,g:p.g,cur:p.cur,start:p.start,since:num(p.since)?p.since:0,miss:num(p.miss)?p.miss:0,ts:num(p.ts,0,9e15)?p.ts:Date.now()}}
   if(o.rest)for(const e in EX)if(num(o.rest[e],15,600))s.rest[e]=o.rest[e];
-  s.backup=num(o.backup,0,9e15)?o.backup:0;s.safe=!!o.safe;return s};
+  s.backup=num(o.backup,0,9e15)?o.backup:0;s.safe=!!o.safe;
+  const m=o.me,yr=new Date().getFullYear();if(m&&typeof m==='object')s.me={sex:['f','m','d'].includes(m.sex)?m.sex:'',year:num(m.year,yr-110,yr-5)?m.year:0,cm:num(m.cm,100,230)?m.cm:0,kg:num(m.kg,25,300)?m.kg:0,exp:['neu','etwas','viel'].includes(m.exp)?m.exp:'',days:m.days===2?2:3};
+  if(o.cnt&&typeof o.cnt==='object')s.cnt={mode:o.cnt.mode==='tap'?'tap':'cam',say:o.cnt.say!==false,seen:!!o.cnt.seen};return s};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));storeOK=true}catch(e){storeOK=false}};
 try{const o=JSON.parse(localStorage.getItem(KEY)),s=valid(o);if(s){S=s;const u=o.run;if(u&&V[u.v]&&S.plans[u.ex]&&u.kind==='unit'&&Array.isArray(u.sets)&&u.sets.length<3&&u.target>0)S.run={kind:'unit',ex:u.ex,v:u.v,target:u.target,sets:u.sets.map(Number),phase:u.phase==='rest'?'rest':'set',end:+u.end||0}}}catch(e){storeOK=false}
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
@@ -176,7 +191,7 @@ const applyTest=(p,n)=>{p.since=0;p.miss=0;p.cur=n;return n>=p.g};
 const day=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const dfmt=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 const lastOf=e=>S.log.filter(l=>V[l.v][0]===e).sort((a,b)=>b.ts-a.ts)[0];
-const due=e=>{const l=lastOf(e);if(!l)return{ok:true,t:'Heute'};const d=day(l.ts);d.setDate(d.getDate()+2);const diff=Math.round((d-day(Date.now()))/864e5);return{ok:diff<=0,t:diff<=0?'Heute':diff===1?'Morgen':dfmt(d)}};
+const due=e=>{const l=lastOf(e);if(!l)return{ok:true,t:'Heute'};const d=day(l.ts);d.setDate(d.getDate()+(S.me?.days===2?3:2));const diff=Math.round((d-day(Date.now()))/864e5);return{ok:diff<=0,t:diff<=0?'Heute':diff===1?'Morgen':dfmt(d)}};
 const bestOf=v=>Math.max(0,...S.log.filter(l=>l.v===v).map(l=>Math.max(...l.sets)));
 const isDone=(v,g)=>S.reached.some(x=>x.v===v&&x.g>=g);
 const pctOf=p=>Math.max(3,Math.min(100,Math.round(100*p.cur/p.g)));
@@ -187,6 +202,48 @@ const audio=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
 const beep=(h=880,d=.16)=>{try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=h;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}};
 const awake=async on=>{try{if(on&&!wl){wl=await navigator.wakeLock?.request('screen');wl?.addEventListener('release',()=>wl=null)}else if(!on&&wl){wl.release();wl=null}}catch(e){}};
 
+
+/* ---------- Persönliche Angaben ---------- */
+const LOAD={pu60:.41,pukn:.49,pu30:.55,pu:.64,pf30:.70,pf60:.74};
+const age=()=>S.me?.year?new Date().getFullYear()-S.me.year:0,perWeek=()=>S.me?.days||3;
+const kgOf=v=>S.me?.kg&&LOAD[v]?Math.round(S.me.kg*LOAD[v]):0;
+const hgt=b=>S.me?.cm?Math.round(b*S.me.cm/175/5)*5:b; // Auflagenhöhe an die Körpergröße angepasst
+const sub=v=>V[v][2].replace(/etwa (30|60) cm/,(_,b)=>`etwa ${hgt(+b)} cm`);
+const startGoal=e=>{const m=S.me;if(!m||!(m.sex||m.year||m.exp))return null;const a=age(),neu=m.exp==='neu'||!m.exp,viel=m.exp==='viel';
+ if(e==='push')return viel?['pu',10]:m.sex==='f'||a>=60?(neu&&a>=60?['pu60',10]:['pukn',10]):neu?['pukn',10]:['pu',5];
+ if(e==='squat')return neu&&a>=60?['chair',10]:viel?['sq',20]:['sq',10];return neu&&a>=60?['plkn',20]:viel?['pl',45]:['pl',20]};
+const NORM={m:[[20,14.2],[30,14.3],[40,12.6],[50,10.5],[60,8.4]],f:[[20,10.3],[30,9.5],[40,7.7],[50,7.8],[60,5.1]]};
+const normTxt=e=>{const m=S.me,a=age();if(!m||!NORM[m.sex])return'';const wer=m.sex==='m'?'Männer':'Frauen';if(e==='plank')return`Zur Einordnung: Studentische ${wer} hielten den Plank im Mittel ${m.sex==='m'?124:83} s${r('str')}.`;if(e==='push'&&a>=20&&a<65){const q=NORM[m.sex].filter(x=>a>=x[0]).pop();return`Zur Einordnung: Norwegische ${wer} ab ${q[0]} Jahren schafften im Mittel ${String(q[1]).replace('.',',')} Liegestütze in 40 s, in einer abgewandelten Form${r('nor')}. Das ist nicht direkt mit deinem Test vergleichbar.`}return''};
+/* ---------- Liegestütze zählen: Abstand des Gesichts aus seiner Größe im Kamerabild ---------- */
+const mkCounter=()=>{let ref=0,st='find',hold=[],last=null,peak=0,upN=0,tDown=0,tRep=-9e9,seen=0,n=0,smallT=0,mid=false,deep=false,nul=0,upT=0;
+ return{get state(){return st},get n(){return n},get ref(){return ref},
+ step(t,w){ // t in ms, w: Gesichtsbreite relativ zum Bild oder null
+  if(w)seen=t;
+  if(st==='find'){if(!w){if(t-(hold.length?hold[hold.length-1][0]:0)>700)hold=[];return null}hold.push([t,w]);hold=hold.filter(h=>t-h[0]<1300);const a=hold.map(h=>h[1]),mn=Math.min(...a),mx=Math.max(...a);if(t-hold[0][0]>900&&a.length>=5&&mx/mn<1.16&&mx<.62){ref=a.slice().sort((x,y)=>x-y)[a.length>>1];st='up';last=w;return'ready'}return null}
+  if(st==='up'){
+   if(w){if(w>=ref*1.8){st='down';tDown=t;upN=0;mid=false;deep=false;last=w;return'down'}
+    if(w>ref*.8&&w<ref*1.2){ref+=(w-ref)*.04;smallT=0}else if(w<=ref*.8){smallT=smallT||t;if(t-smallT>1200){ref=w;smallT=0}}else smallT=0;
+    peak=w;last=t}
+   else if(peak>=ref*1.4&&t-last>120&&t-last<900){st='down';tDown=t;upN=0;mid=false;deep=false;peak=0;return'down'}
+   return null}
+  if(!w){if(!mid&&!upN)deep=true;if(++nul>1&&!mid)upN=0}else if(w>=ref*2.3){deep=true;mid=false}else if(w>ref*1.35)mid=true;
+  // springt die Größe ohne Zwischenwert zurück, ist es meist eine Fehlmessung: dann länger bestätigen
+  if(w&&w<=ref*1.35){if(!upN)upT=t;upN++;if(upN>=2&&(mid||t-upT>(deep?330:0))&&t-tDown>250&&t-tRep>600){st='up';tRep=t;n++;peak=0;last=t;smallT=0;return'rep'}}else if(w)upN=0;
+  if(w)nul=0;
+  if(t-tDown>9000){st='up';peak=0;last=t}
+  return null},seen:()=>seen}};
+let cam=null;
+const camStop=()=>{if(!cam)return;const c=cam;cam=null;c.on=false;c.stream?.getTracks().forEach(t=>t.stop());c.wk?.terminate()};
+const camStart=async cb=>{camStop();const c=cam={on:true,cnt:mkCounter(),seen:0,t0:Date.now()};
+ if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(new Error('keine Kamera'),{name:'NotFoundError'});
+ const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});if(!c.on){st.getTracks().forEach(t=>t.stop());return}
+ c.stream=st;const v=c.video=document.createElement('video');v.playsInline=true;v.muted=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.srcObject=st;await v.play();
+ const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d',{willReadFrequently:true});c.wk=new Worker('zaehler.js');let busy=0,lt=0;
+ c.wk.onerror=()=>{if(c.on)cb('error')};
+ c.wk.onmessage=e=>{busy=0;if(!c.on)return;const f=e.data.f;if(f)c.seen=e.data.t;const ev=c.cnt.step(e.data.t,f?f.w:null);cb(ev,f)};
+ const tick=()=>{if(!c.on)return;const n=performance.now();if((!busy||n-busy>1500)&&n-lt>60&&v.videoWidth){const s=Math.min(v.videoWidth,v.videoHeight);g.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,128,128);const d=g.getImageData(0,0,128,128).data;busy=lt=n;c.wk.postMessage({t:n,px:d.buffer,seek:c.cnt.state==='find'},[d.buffer])}setTimeout(tick,25)};tick()};
+let sayOK=false;const say=x=>{try{if(!S.cnt.say||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(x));u.lang='de-DE';u.rate=1.15;speechSynthesis.speak(u)}catch(e){}};
+const sayInit=()=>{try{if(!sayOK&&S.cnt.say){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);sayOK=true}}catch(e){}};
 /* ---------- Symbole (eigene Zeichnungen, gefüllt wie in iOS üblich) ---------- */
 const ic=(p,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const IC={
@@ -214,7 +271,7 @@ const $=i=>document.getElementById(i),app=$('app');
 const TABS=[['training','Training'],['verlauf','Verlauf'],['wissen','Wissen'],['einstellungen','Einstellungen']];
 const ROUTE={liegestuetze:'push',kniebeugen:'squat',planks:'plank'},HASH={push:'liegestuetze',squat:'kniebeugen',plank:'planks'},fromHash=()=>{const h=location.hash.slice(1);return ROUTE[h]||(TABS.some(t=>t[0]===h)?h:'training')};
 let view=fromHash(),histEx='push',W=null,running=false,undo=null;
-const go=(v,anim)=>{view=v;W=null;running=false;const h=HASH[v]||v;if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(e){}}render();if(anim)app.classList.add('in');scrollTo(0,0)};
+const go=(v,anim)=>{camStop();view=v;W=null;running=false;const h=HASH[v]||v;if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(e){}}render();if(anim)app.classList.add('in');scrollTo(0,0)};
 const exNext=(e,v,g)=>{const l=EX[e].goals,i=l.findIndex(x=>x[0]===v&&x[1]===g);if(i>=0)return l[i+1];const later=l.filter(x=>x[0]===v&&x[1]>g)[0];return later||l[l.map(x=>x[0]).lastIndexOf(v)+1]};
 const bar=(t,back)=>`<div class="nav" id="nav">${back?`<button class="round glass press" data-a="tab" data-x="training" aria-label="Zurück">${sy('back')}</button>`:'<span></span>'}<b>${t}</b><span></span></div><div class="lt"><h1 class="t1">${t}</h1></div>`;
 const row=(m,v,o={})=>`<${o.a?'button':'div'} class="row ${o.c||''}"${o.a?` data-a="${o.a}" data-x="${o.x??''}"${o.g?` data-g="${o.g}"`:''}`:''}>${o.pre||''}<span class="m">${m}</span>${v!==undefined&&v!==''?`<span class="v num">${v}</span>`:''}${o.chev?CHEV:''}</${o.a?'button':'div'}>`;
@@ -223,7 +280,7 @@ const wk=n=>`${n} ${n===1?'Einheit':'Einheiten'}`;
 
 const home=()=>`${bar('Training')}${Object.keys(EX).map(e=>{const p=S.plans[e];let b;if(p){const a=ahead(p),d=due(e);b=`<p class="sub s2">Ziel: ${amt(p.v,p.g)}${isT(p.v)?'':' Wdh.'}</p><div class="bar" role="progressbar" aria-valuenow="${pctOf(p)}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:${pctOf(p)}%"></i></div><p class="foot s2">${a[0].k==='goal'?'Zieltest':a[0].k==='check'?'Kontrolltest':'Nächste Einheit'}: ${d.t}</p>`}else b=`<p class="sub s2" style="margin-top:3px">${S.reached.some(x=>V[x.v][0]===e)?'Nächstes Ziel wählen':'Ziel wählen'}</p>`;
  return `<button class="card ex press" data-a="open" data-x="${e}"><div><h2 class="t2">${EX[e].n}</h2>${b}</div><img src="img/t-${p?p.v:DEF[e]}.webp" alt=""></button>`}).join('')}
-${storeOK?'':`<p class="sub s2 after">Speichern ist nicht möglich, z. B. im privaten Modus. Dein Fortschritt geht beim Schließen verloren.</p>`}
+${S.me?'':rows([row('Persönliche Angaben ergänzen','',{a:'me',chev:1})])}${storeOK?'':`<p class="sub s2 after">Speichern ist nicht möglich, z. B. im privaten Modus. Dein Fortschritt geht beim Schließen verloren.</p>`}
 ${S.log.length>=6&&S.log.filter(l=>l.ts>S.backup).length>=6?rows([row('Fortschritt in iCloud sichern','',{a:'tab',x:'einstellungen',chev:1})]):''}`;
 
 const techRows=e=>`<h2 class="sec">Übung verstehen</h2>${rows([['how','Ausführung'],['err','Häufige Fehler'],['why','Warum der Plan so aufgebaut ist'],['stop','Wann du aufhören solltest']].map(([k,t])=>row(t,'',{a:'info',x:e+'.'+k,chev:1})))}`;
@@ -232,11 +289,11 @@ const exercise=e=>{const p=S.plans[e],x=EX[e],v=p?p.v:DEF[e];
  if(p){const a=ahead(p),n=a[0],d=due(e),lg=S.log.filter(l=>l.ts>=p.ts&&V[l.v][0]===e).sort((q,w)=>q.ts-w.ts),un=lg.filter(l=>l.k==='unit').length;
   h+=`<section class="card next"><div class="split"><h2 class="t3">${n.k==='goal'?'Zieltest':n.k==='check'?'Kontrolltest':'Nächste Einheit'}</h2><span class="s2">${d.t}</span></div>`;
   h+=n.k==='unit'?`<div class="sets">${[1,2,3].map(i=>`<div><b class="rnd num">${amt(p.v,n.t)}${i===3?'+':''}</b><span class="foot s2">Satz ${i}</span></div>`).join('')}</div>`:`<p class="s2" style="margin:6px 0 18px">${n.k==='goal'?`Schaffst du ${goalTxt(p.v,p.g)} am Stück? Komm ausgeruht.`:'Einmal so viel wie sauber geht. Danach passt sich der Plan an.'}</p>`;
-  h+=`<button class="btn" data-a="${n.k==='unit'?'unit':'test'}" data-x="${e}">${n.k==='unit'?(S.run&&S.run.ex===e?'Einheit fortsetzen':'Einheit starten'):'Test starten'}</button>${d.ok?'':'<p class="foot s2" style="text-align:center;margin-top:10px">Ein Tag Pause ist eingeplant. Du kannst trotzdem starten.</p>'}</section>`;
-  h+=`<h2 class="sec">Fortschritt</h2><section class="card pad"><div class="split"><span>${goalTxt(p.v,p.g)}</span><b class="hl num">${pctOf(p)} %</b></div><div class="bar" style="margin:12px 0 8px"><i style="width:${pctOf(p)}%"></i></div><p class="sub s2">Start ${amt(p.v,p.start)}, jetzt etwa ${amt(p.v,Math.floor(p.cur))}</p></section>`;
-  h+=`<h2 class="sec">Plan</h2>${rows([...lg.slice(-3).map(l=>row(`<span class="s2">${dfmt(l.ts)}, ${l.k==='test'?'Test':'Einheit'}</span>`,l.sets.map(s=>amt(l.v,s)).join(' · '))),...a.slice(0,6).map((q,i)=>row(q.k==='goal'?'Zieltest':q.k==='check'?'Kontrolltest':'Einheit '+(un+1+a.slice(0,i).filter(z=>z.k==='unit').length),q.k==='unit'?`3 × ${amt(p.v,q.t)}`:q.k==='goal'?amt(p.v,p.g):'Maximum')),...(a.length>6?[row('Ganzen Plan anzeigen','',{a:'plan',x:e,c:'tint'})]:[])])}<p class="foot s2 after">Noch etwa ${wk(a.length)}, bei drei pro Woche rund ${Math.max(1,Math.ceil(a.length/3))} ${a.length<=3?'Woche':'Wochen'}. Die Vorgaben passen sich deiner Rückmeldung an.</p>`;
+  h+=`<button class="btn" data-a="${n.k==='unit'?'unit':'test'}" data-x="${e}">${n.k==='unit'?(S.run&&S.run.ex===e?'Einheit fortsetzen':'Einheit starten'):'Test starten'}</button>${d.ok?'':'<p class="foot s2" style="text-align:center;margin-top:10px">'+(perWeek()===2?'Zwei Tage Pause sind':'Ein Tag Pause ist')+' eingeplant. Du kannst trotzdem starten.</p>'}</section>`;
+  h+=`<h2 class="sec">Fortschritt</h2><section class="card pad"><div class="split"><span>${goalTxt(p.v,p.g)}</span><b class="hl num">${pctOf(p)} %</b></div><div class="bar" style="margin:12px 0 8px"><i style="width:${pctOf(p)}%"></i></div><p class="sub s2">Start ${amt(p.v,p.start)}, jetzt etwa ${amt(p.v,Math.floor(p.cur))}${kgOf(p.v)?`. Die Arme tragen rund ${kgOf(p.v)} kg.`:''}</p>${normTxt(e)?`<p class="foot s2" style="margin-top:8px">${normTxt(e)}</p>`:''}</section>`;
+  h+=`<h2 class="sec">Plan</h2>${rows([...lg.slice(-3).map(l=>row(`<span class="s2">${dfmt(l.ts)}, ${l.k==='test'?'Test':'Einheit'}</span>`,l.sets.map(s=>amt(l.v,s)).join(' · '))),...a.slice(0,6).map((q,i)=>row(q.k==='goal'?'Zieltest':q.k==='check'?'Kontrolltest':'Einheit '+(un+1+a.slice(0,i).filter(z=>z.k==='unit').length),q.k==='unit'?`3 × ${amt(p.v,q.t)}`:q.k==='goal'?amt(p.v,p.g):'Maximum')),...(a.length>6?[row('Ganzen Plan anzeigen','',{a:'plan',x:e,c:'tint'})]:[])])}<p class="foot s2 after">Noch etwa ${wk(a.length)}, bei ${perWeek()===2?'zwei':'drei'} pro Woche rund ${Math.max(1,Math.ceil(a.length/perWeek()))} ${a.length<=perWeek()?'Woche':'Wochen'}. Die Vorgaben passen sich deiner Rückmeldung an.</p>`;
   h+=techRows(e)+`<h2 class="sec">Verwalten</h2>${rows([...(n.k!=='goal'?[row('Zieltest vorziehen','',{a:'test',x:e,c:'tint'})]:[]),...(undo&&undo.ex===e?[row('Letzte Eingabe zurücknehmen','',{a:'undo',c:'tint'})]:[]),row('Plan beenden','',{a:'quit',x:e,c:'red'})])}`}
- else h+=`<h2 class="sec">Ziel wählen</h2>${rows([...x.goals.map(([v,g])=>`<button class="row th" data-a="goal" data-x="${v}" data-g="${g}"><img src="img/t-${v}.webp" alt="" loading="lazy"><span class="m"><span class="hl">${goalTxt(v,g)}</span><br><span class="sub s2">${V[v][2]}</span></span>${isDone(v,g)?`<span style="color:var(--green)" role="img" aria-label="erreicht">${sy('ok')}</span>`:CHEV}</button>`),row('Eigenes Ziel','',{a:'own',x:e,c:'tint'})])}<p class="foot s2 after">Von leicht nach schwer. Ein kurzer Starttest zeigt, ob die Stufe passt.</p>${techRows(e)}`;
+ else{const rec=startGoal(e);h+=`<h2 class="sec">Ziel wählen</h2>${rows([...x.goals.map(([v,g])=>`<button class="row th" data-a="goal" data-x="${v}" data-g="${g}"><img src="img/t-${v}.webp" alt="" loading="lazy"><span class="m"><span class="hl">${goalTxt(v,g)}</span><br><span class="sub s2">${sub(v)}${kgOf(v)?`, rund ${kgOf(v)} kg`:''}</span>${rec&&rec[0]===v&&rec[1]===g?'<br><span class="tag">Empfohlener Einstieg</span>':''}</span>${isDone(v,g)?`<span style="color:var(--green)" role="img" aria-label="erreicht">${sy('ok')}</span>`:CHEV}</button>`),row('Eigenes Ziel','',{a:'own',x:e,c:'tint'})])}<p class="foot s2 after">Von leicht nach schwer. Ein kurzer Starttest zeigt, ob die Stufe passt.${x.goals.some(q=>kgOf(q[0]))?` Die Kilogramm sind der Anteil deines Gewichts, den die Arme tragen${r('wurm')}.`:''}</p>${techRows(e)}`}
  return h};
 
 const STOP=`<section class="card pad"><ul class="list"><li>${WARN}Bei Brustschmerz oder Druck auf der Brust${r('acb')}, Atemnot, Schwindel oder stechendem Gelenkschmerz sofort abbrechen und ärztlich abklären lassen.</li><li>${WARN}Bei anhaltendem Brustschmerz den Notruf wählen (112 in Europa).</li><li>${WARN}Mit bekannter oder vermuteter Herz-, Stoffwechsel- oder Nierenerkrankung vor dem Start ärztliche Freigabe einholen${r('rie','acb')}.</li></ul></section>`;
@@ -256,19 +313,30 @@ const ask=(t,p,yes,fn,red)=>{const d=$('dlg');d.innerHTML=`<div><h2 class="hl">$
 const shell=(t,mid,foot,x,dots='')=>`<div class="w"><div class="topb">${x?`<button class="round press" data-a="${x[0]}" aria-label="${x[1]}">${sy('x')}</button>`:'<span></span>'}<b>${t}</b><span></span></div>${dots}<div class="mid">${mid}</div>${foot}</div>`;
 const B=(t,a,x='',c='')=>`<button class="btn ${c}" data-a="${a}" data-x="${x}">${t}</button>`;
 const stp=(a,b,la,lb,mid)=>`<div class="stp"><button class="press" data-a="${a}" aria-label="${la}">${sy('minus')}</button>${mid}<button class="press" data-a="${b}" aria-label="${lb}">${sy('plus')}</button></div>`;
+const segC=()=>`<div class="seg" role="group" aria-label="Zählweise" style="width:100%;max-width:320px;grid-template-columns:1fr 1fr;margin:12px 0 0"><button data-a="cmode" data-x="cam" aria-pressed="${S.cnt.mode==='cam'}">Kamera zählt</button><button data-a="cmode" data-x="tap" aria-pressed="${S.cnt.mode==='tap'}">Tippen</button></div><button class="lnk" data-a="place">So legst du das iPhone hin</button>`;
+const isPush=v=>V[v][0]==='push';
+// Laufender Satz: Kamera oder Tippen. goal=0 zählt aufwärts (Test), sonst rückwärts.
+const countView=(t,goal,x,dots)=>{const c=W.cam,find=c&&c!=='on',n=W.n,rest=goal-n,big=goal?(rest>0?rest:'+'+(-rest)):n,lab=goal?(rest>0?(rest===1?'noch eine':'noch'):'Ziel geschafft'):(n===1?'Wiederholung':'Wiederholungen');
+ const live=c?`<div class="live ${find?'':'ok'}" id="live"></div>`:'';
+ if(find)return shell(t,`${live}<h1 class="t2" style="margin-top:14px">${c==='err'?'Kamera nicht verfügbar':c==='start'?'Kamera startet':'Startposition einnehmen'}</h1><p class="s2" id="hint" style="max-width:32ch">${c==='err'?W.err:'Arme gestreckt, Gesicht über dem iPhone. Kurz still halten, bis ein Ton kommt.'}</p>`,c==='err'?B('Mit Tippen zählen','tapMode'):B('Lieber tippen','tapMode','','g'),x,dots);
+ return shell(t,`${live}<button class="tap press" data-a="tapc" aria-label="Wiederholung zählen"><span class="sub s2" id="lab">${lab}</span><span class="big rnd num" id="cnt">${big}</span><span class="sub s2">${c?'Kamera zählt mit':'Je Wiederholung tippen'}</span></button>${stp('tm','tp','Eine weniger','Eine mehr','<span class="sub s2">Korrigieren</span>')}`,B(goal?'Satz beenden':'Fertig','cEnd'),x,dots)};
+const revView=(t,x,dots)=>shell(t,`<h1 class="t2">Wie viele hast du geschafft?</h1>${stp('tm','tp','Eine weniger','Eine mehr',`<span class="big rnd num" id="cnt">${W.n}</span>`)}<p class="s2">${W.v==='spl'||S.run?.v==='spl'?'je Bein':'saubere Wiederholungen'}</p>`,B('Sichern',W.scr==='test'?'testSave':'revOk'),x,dots);
 const testView=()=>{const e=V[W.v][0],T=isT(W.v),n=W.start?'Starttest':W.goalTest?'Zieltest':'Kontrolltest',x=['cancelTest','Abbrechen'];
- if(W.ph==='intro')return shell(n,`${hero(W.v)}<h1 class="t2" style="margin-top:8px">${W.start?V[W.v][1]:goalTxt(W.v,W.g)}</h1><p class="s2">${V[W.v][2]}</p><p style="margin-top:12px;max-width:32ch">${T?'Halte die Position, so lange die Technik sauber bleibt.':'Mach so viele saubere Wiederholungen wie möglich am Stück.'} Hör auf, sobald die Form nachlässt.</p><p class="sub s2">Vorher fünf Minuten locker aufwärmen.</p>`,B(T?'Stoppuhr starten':'Test starten','testGo'),x);
+ if(W.ph==='intro')return shell(n,`${hero(W.v)}<h1 class="t2" style="margin-top:8px">${W.start?V[W.v][1]:goalTxt(W.v,W.g)}</h1><p class="s2">${sub(W.v)}</p><p style="margin-top:12px;max-width:32ch">${T?'Halte die Position, so lange die Technik sauber bleibt.':'Mach so viele saubere Wiederholungen wie möglich am Stück.'} Hör auf, sobald die Form nachlässt.</p><p class="sub s2">Vorher fünf Minuten locker aufwärmen.</p>${isPush(W.v)?segC():''}`,B(T?'Stoppuhr starten':'Test starten','testGo'),x);
  if(W.ph==='prep')return shell(n,`<p class="t3">Position einnehmen</p><div class="big rnd num" id="clock">5</div>`,'',x);
- if(W.ph==='run')return T?shell(n,`<p class="t3">Ruhig weiteratmen</p><div class="big rnd num" id="clock">0</div><p class="s2">Sekunden</p>`,B('Stopp','testStop'),x):shell(n,`<button class="tap press" data-a="tapc" aria-label="Wiederholung zählen"><span class="big rnd num" id="cnt">${W.n}</span><span class="sub s2">Je Wiederholung tippen</span></button>${stp('tm','tp','Eine weniger','Eine mehr',`<span class="sub s2">Korrigieren${W.v==='spl'?',<br>je Bein':''}</span>`)}`,B('Fertig','testSave'),x);
+ if(W.ph==='run')return T?shell(n,`<p class="t3">Ruhig weiteratmen</p><div class="big rnd num" id="clock">0</div><p class="s2">Sekunden</p>`,B('Stopp','testStop'),x):countView(n,0,x);
+ if(W.ph==='rev')return revView(n,x);
  if(W.ph==='review')return shell(n,`<p class="t3">Sauber gehalten</p>${stp('tm','tp','Eine Sekunde weniger','Eine Sekunde mehr',`<span class="big rnd num" id="cnt">${W.n}</span>`)}<p class="s2">Sekunden</p>`,B('Sichern','testSave'),x);
  const l=EX[e].goals,i=l.findIndex(q=>q[0]===W.v),pr=i>0?l[i-1]:null;
  return shell(n,`${pr?`<img src="img/t-${pr[0]}.webp" alt="" style="width:240px;max-width:70%">`:''}<h1 class="t2">${pr?'Starte eine Stufe leichter':'Diese Stufe ist noch zu schwer'}</h1><p class="s2" style="max-width:34ch">${W.n?`Mit ${amt(W.v,W.n)} ${T?'':'Wiederholungen '}ist`:'Ohne saubere Ausführung ist'} hier noch kein sinnvoller Trainingsumfang möglich. ${pr?`Empfohlen: ${goalTxt(...pr)}.`:e==='push'?'Übe an der Wand oder einer höheren Kante und teste in ein paar Tagen neu.':e==='squat'?'Nimm einen höheren Stuhl oder stütz dich leicht ab und teste in ein paar Tagen neu.':'Halte täglich mehrmals ein paar Sekunden und teste in ein paar Tagen neu.'}</p>`,(pr?`<button class="btn" data-a="goal" data-x="${pr[0]}" data-g="${pr[1]}">Leichtere Stufe testen</button>`:'')+(W.n?B('Trotzdem hier starten','force','','g'):'')+(!pr&&!W.n?B('Zurück','cancelTest'):''),x)};
 const unitView=()=>{const u=S.run,e=u.ex,T=isT(u.v),i=u.sets.length,x=['pauseUnit','Unterbrechen'],dots=`<div class="dots" role="img" aria-label="${i} von ${SETS} Sätzen erledigt">${[0,1,2].map(k=>`<i class="${k<i?'d':k===i&&u.phase!=='warm'?'c':''}"></i>`).join('')}</div>`,t=`Satz ${Math.min(i+1,3)} von ${SETS}`;
  if(u.phase==='warm')return shell('Aufwärmen',`${hero(u.v)}<h1 class="t2" style="margin-top:8px">Fünf Minuten locker bewegen</h1><p class="s2" style="max-width:32ch">Zügig auf der Stelle gehen, ${e==='squat'?'Hüfte und Sprunggelenke kreisen, dann 5 halbe Kniebeugen.':e==='push'?'Schultern und Handgelenke kreisen, dann 5 Liegestütze an der Wand.':'Schultern kreisen, dann 10 Sekunden Knie-Plank.'}</p>`,B('Weiter','warmOk'),x);
- if(u.phase==='set'){if(T&&(W?.ph==='hold'||W?.ph==='prep'))return shell(t,`<p class="t3" id="lbl">${W.ph==='prep'?'Position einnehmen':'Ruhig weiteratmen'}</p><div class="big rnd num" id="clock">${W.ph==='prep'?5:u.target}</div><p class="s2" id="sub">${W.ph==='prep'?'':'Sekunden'}</p>`,B('Beenden','holdStop'),x,dots);
+ if(u.phase==='set'){if(W?.ph==='run')return countView(t,u.target,x,dots);if(W?.ph==='rev')return revView(t,x,dots);if(T&&(W?.ph==='hold'||W?.ph==='prep'))return shell(t,`<p class="t3" id="lbl">${W.ph==='prep'?'Position einnehmen':'Ruhig weiteratmen'}</p><div class="big rnd num" id="clock">${W.ph==='prep'?5:u.target}</div><p class="s2" id="sub">${W.ph==='prep'?'':'Sekunden'}</p>`,B('Beenden','holdStop'),x,dots);
   if(T)return shell(t,`${hero(u.v)}<div class="big rnd num">${u.target}</div><p class="s2">Sekunden${i===2?' oder etwas länger, solange du Reserve hast':''}</p>`,B('Start','holdGo'),x,dots);
-  return shell(t,`${hero(u.v)}${stp('um','up','Eine weniger geschafft','Eine mehr geschafft',`<span class="big rnd num" id="cnt">${W?.n??u.target}</span>`)}<p class="s2">${u.v==='spl'?'je Bein, ':''}${i===2?'oder mehr. Hör auf, wenn noch etwa zwei gingen.':'saubere Wiederholungen'}</p>`,B('Satz geschafft','setOk'),x,dots)}
- if(u.phase==='rest')return shell('Pause',`<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><circle id="arc" cx="100" cy="100" r="94" pathLength="100" stroke-dasharray="100 100"/></svg><div class="big rnd num" id="clock">${left()}</div></div><p>Danach Satz ${i+1}: ${amt(u.v,u.target)}</p>${stp('r-','r+','15 Sekunden kürzer','15 Sekunden länger','<span class="s2 num">15 s</span>')}`,B('Pause beenden','restEnd','','g'),x,dots);
+  const more=i===2?' oder mehr. Hör auf, wenn noch etwa zwei gingen.':' saubere Wiederholungen';
+  if(isPush(u.v))return shell(t,`${hero(u.v)}<div class="big rnd num">${u.target}</div><p class="s2">${more}</p>${segC()}`,B('Satz starten','cGo'),x,dots);
+  return shell(t,`${hero(u.v)}<div class="big rnd num">${u.target}</div><p class="s2">${u.v==='spl'?'je Bein, ':''}${more}</p>`,B('Satz geschafft','setOk')+B('Andere Anzahl eintragen','early','','g'),x,dots)}
+ if(u.phase==='rest')return shell('Pause',`<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><circle id="arc" cx="100" cy="100" r="94" pathLength="100" stroke-dasharray="100 100"/></svg><div class="big rnd num" id="clock">${left()}</div></div><p>Danach Satz ${i+1}: ${amt(u.v,u.target)}</p><button class="lnk" data-a="fix">Satz ${i}: ${amt(u.v,u.sets[i-1])} geschafft. Ändern</button>${stp('r-','r+','15 Sekunden kürzer','15 Sekunden länger','<span class="s2 num">15 s</span>')}`,B('Pause beenden','restEnd','','g'),x,dots);
  return shell('Rückmeldung',`<h1 class="t2">Wie war der letzte Satz?</h1><p class="s2">Geschafft: ${u.sets.map(s=>amt(u.v,s)).join(' · ')}</p>`,B('Leicht','fb','0','g')+B('Passend','fb','1','g')+B('Zu schwer oder unsauber','fb','2','g'),x,dots)};
 const mmss=s=>s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:String(s),left=()=>mmss(Math.max(0,Math.ceil((S.run.end-Date.now())/1000)));
 const doneView=()=>{const e=W.ex,nx=W.goal?exNext(e,W.v,W.g):null,p=S.plans[e];return shell('Zusammenfassung',`<div class="badge">${sy('ok')}</div><h1 class="t1">${W.goal?'Ziel erreicht':W.test?'Test gesichert':'Einheit geschafft'}</h1><p class="s2" style="max-width:32ch">${W.goal?(nx?`Als Nächstes empfohlen: ${goalTxt(...nx)}.`:'Das war die letzte Stufe. Setz dir ein eigenes Ziel.'):W.msg}</p><div class="sum">${row(W.goal?'Ergebnis':W.test?'Maximum':'Sätze',W.goal?goalTxt(W.v,W.n):(W.sets||[W.n]).map(s=>amt(W.v,s)).join(' · '))}${p?row('Ziel',goalTxt(p.v,p.g))+row('Nächster Termin',due(e).t):''}</div>`,W.goal&&nx?`<button class="btn" data-a="nextGoal" data-x="${nx[0]}" data-g="${nx[1]}">Nächsten Plan starten</button>${B('Anderes Ziel wählen','open',e,'g')}`:B('Fertig','open',e),null)};
@@ -285,30 +353,57 @@ const chart=()=>{const s=$('chart');if(!s)return;const v=s.dataset.v,d=S.log.fil
  s.innerHTML=o+`<text x="0" y="${h-4}" font-size="12" fill="var(--label2)">Offener Punkt: Test${g?'. Grüne Linie: Ziel':''}</text>`};
 
 /* Wissen */
-const know=()=>`${bar('Wissen')}<h2 class="sec" style="padding-top:6px">So arbeitet dein Plan</h2>${pl([
-`<b class="hl">Mindestens zweimal pro Woche, zwei bis drei Sätze.</b> Beides verbessert den Kraftzuwachs${r('acsm')}. Die App plant drei Einheiten mit je drei Sätzen; drei Trainingstage nutzten auch Studien zu Liegestützen und Planks${r('kot','par')}.`,
-`<b class="hl">Steigerung.</b> Für langfristige Fortschritte braucht es vermutlich eine wachsende Belastung${r('acsm')}. Deshalb steigen erst Wiederholungen oder Haltezeit, dann die Variante.`,
-`<b class="hl">Anstrengend, aber nicht bis zum Versagen.</b> Training bis zum Muskelversagen brachte keinen verlässlichen Vorteil${r('acsm')}. Du behältst daher eine kleine Reserve.`,
-`<b class="hl">Pausen.</b> In zwei Studien mit Trainierten waren drei Minuten besser als eine${r('sch','sal')}. Die große Übersicht fand für Kraft keinen Unterschied${r('acsm')}. Die App nimmt 90 bis 120 Sekunden als Mittelweg.`,
-`<b class="hl">Sicherheit.</b> Krafttraining erhöhte bei gesunden Erwachsenen die Zahl schwerer Zwischenfälle nicht${r('acsm')}.`])}
-<h2 class="sec">Festlegungen der App</h2>${pl(['Jeder Satz liegt bei etwa 70 % deines aktuellen Maximums.','Pro Einheit steigt das geschätzte Maximum um 4 %, mindestens um 0,5 Liegestütze, 1 Kniebeuge oder 2 Sekunden. „Leicht“ beschleunigt, „Zu schwer“ hält an. Nach zwei zu schweren Einheiten geht es 10 % zurück.','Nach sechs Einheiten korrigiert ein Kontrolltest die Schätzung. Zwischen zwei Einheiten derselben Übung liegt ein Tag Pause.'])}<p class="foot s2 after">Dafür gibt es keine direkte Studie. Auch Technikhinweise und Aufwärmen ohne Quellenziffer sind gängige Trainingspraxis.</p>
+const blk=(t,a,b)=>`<h2 class="sec">${t}</h2><section class="card pad"><p>${a}</p><p class="sub s2" style="margin-top:12px;padding-top:12px;border-top:.5px solid var(--sep)"><b class="hl" style="color:var(--label)">In der App:</b> ${b}</p></section>`;
+const know=()=>`${bar('Wissen')}<p class="s2" style="padding:0 4px">Was die Forschung zum Trainingsaufbau sagt und was die App daraus macht.</p>
+${blk('Anzahl der Sätze',`Zwei bis drei Sätze pro Übung und Einheit steigern die Kraft. Für Muskelaufbau hilft mehr: ab etwa zehn Sätzen pro Muskelgruppe und Woche${r('acsm')}. Auch für die Kraft bringen mehr Wochensätze etwas mehr, der Unterschied ist aber klein${r('ral')}.`,'Drei Sätze je Einheit, also neun pro Woche bei drei Einheiten.')}
+${blk('Anzahl der Wiederholungen',`Muskeln wachsen mit leichten und schweren Lasten ähnlich gut. Für Maximalkraft sind schwere Lasten besser${r('lop')}. Für Kraftausdauer empfahl das ältere Papier über 15 Wiederholungen${r('acs9')}; das neue sieht dafür zu wenig Daten${r('acsm')}. Bis zum Versagen zu gehen, bringt keinen verlässlichen Vorteil${r('acsm')}.`,'Etwa 70 % deines Maximums je Satz. Statt immer mehr Wiederholungen kommen schwerere Varianten dazu.')}
+${blk('Steigerung',`Mehr Wiederholungen oder mehr Last: Beides führte in acht Wochen zu ähnlichen Fortschritten${r('plo')}. Als Schrittgröße für die Last gelten 2 bis 10 %, sobald ein bis zwei Wiederholungen mehr gelingen als geplant${r('acs9')}.`,'4 % pro Einheit, mindestens 0,5 Liegestütze, 1 Kniebeuge oder 2 Sekunden. Nach zwei zu schweren Einheiten geht es 10 % zurück. Nach sechs Einheiten prüft ein Kontrolltest den Stand.')}
+${blk('Pause zwischen den Sätzen',`Mehr als 60 Sekunden bringen beim Muskelaufbau einen kleinen Vorteil, über 90 Sekunden kaum noch mehr${r('sin')}. Für die Kraft waren in zwei Studien mit Trainierten drei Minuten besser als eine${r('sch','sal')}. Die große Übersicht fand dabei keinen Unterschied${r('acsm')}.`,'120 Sekunden, bei Planks 90. Du kannst das in den Einstellungen ändern.')}
+${blk('Pause zwischen den Einheiten',`Mindestens zwei Einheiten pro Woche verbessern den Kraftzuwachs${r('acsm')}. Für Einsteiger wurden zwei bis drei Tage empfohlen${r('acs9')}. Training bis zum Versagen verzögerte die Erholung um bis zu 24 bis 48 Stunden${r('mor')}.`,'Drei Einheiten pro Woche mit je einem Tag Pause, oder zwei mit je zwei Tagen Pause.')}
+<p class="foot s2 after">Die genauen Werte der App (70 %, 4 %, sechs Einheiten) sind vorsichtige Festlegungen innerhalb dieser Spannen. Sie wurden so nicht direkt untersucht. Das gilt auch für den empfohlenen Einstieg und für Technikhinweise ohne Quellenziffer. Krafttraining gilt für gesunde Erwachsene jeden Alters als sicher${r('acsm')}.</p>
 <h2 class="sec">Wann du aufhören solltest</h2>${STOP}<p class="foot s2 after">Die App ersetzt keine ärztliche Beratung. Viele Studien sind klein und wurden mit jungen Erwachsenen gemacht.</p>
 <h2 class="sec">Quellen</h2><ol class="card rows">${SRC.map((s,i)=>`<li><div class="row"><span class="s2 num" style="width:22px">${i+1}</span><span class="m"><a href="${s[3]}" target="_blank" rel="noopener">${s[1]}</a><br><span class="sub s2">${s[2]}</span></span></div></li>`).join('')}</ol>`;
 
 /* Einstellungen */
 const alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 let hosted=false;try{hosted=self===top&&!/claude/.test(location.hostname)}catch(e){}
-const keep=()=>`${bar('Einstellungen')}<h2 class="sec" style="padding-top:6px">Sicherung</h2>${rows([hosted?row('In iCloud sichern …','',{a:'export',c:'tint'}):row('Sicherung kopieren','',{a:'copy',c:'tint'}),row('Wiederherstellen …','',{a:'restore',c:'tint'}),row('Letzte Sicherung',S.backup?dfmt(S.backup):'Keine')])}<p class="foot s2 after" id="msg" role="status">${hosted?'Wähle „In Dateien sichern“ und dann iCloud Drive. ':'In dieser Testansicht geht nur Kopieren. '}Alle Daten liegen auf diesem Gerät. Löschst du die App, sind sie ohne Sicherung weg.</p>
+const meTxt=()=>{const m=S.me;return m?[age()?age()+' Jahre':'',m.cm?m.cm+' cm':'',m.kg?m.kg+' kg':''].filter(Boolean).join(', ')||'Ausgefüllt':'Ergänzen'};
+const tog=(a,on,t)=>`<button class="row" role="switch" aria-checked="${on}" data-a="${a}"><span class="m">${t}</span><span class="sw ${on?'on':''}"></span></button>`;
+const keep=()=>`${bar('Einstellungen')}${rows([row('Persönliche Angaben',meTxt(),{a:'me',chev:1})])}
+<h2 class="sec">Liegestütze zählen</h2>${rows([tog('camT',S.cnt.mode==='cam','Kamera zählt mit'),tog('sayT',S.cnt.say,'Zahlen ansagen'),row('So legst du das iPhone hin','',{a:'place',chev:1})])}<p class="foot s2 after">Die Kamerabilder werden nur auf dem iPhone ausgewertet. Sie werden weder gespeichert noch gesendet.</p>
+<h2 class="sec">Sicherung</h2>${rows([hosted?row('In iCloud sichern …','',{a:'export',c:'tint'}):row('Sicherung kopieren','',{a:'copy',c:'tint'}),row('Wiederherstellen …','',{a:'restore',c:'tint'}),row('Letzte Sicherung',S.backup?dfmt(S.backup):'Keine')])}<p class="foot s2 after" id="msg" role="status">${hosted?'Wähle „In Dateien sichern“ und dann iCloud Drive. ':'In dieser Testansicht geht nur Kopieren. '}Alle Daten liegen auf diesem Gerät. Löschst du die App, sind sie ohne Sicherung weg.</p>
 <h2 class="sec">Pause zwischen Sätzen</h2>${rows(Object.keys(EX).map(e=>`<label class="row" for="r-${e}"><span class="m">${EX[e].n}</span><select id="r-${e}" data-rest="${e}">${[60,90,120,150,180].map(s=>`<option value="${s}"${s===(S.rest[e]||EX[e].rest)?' selected':''}>${s} s</option>`).join('')}</select>${UPD}</label>`))}
 ${hosted&&!alone?`<h2 class="sec">Auf dem iPhone installieren</h2>${nl(['Diese Seite in Safari öffnen.','Teilen antippen, dann „Zum Home-Bildschirm“.','Die App von dort starten. Ab dann läuft sie ohne Internet.'])}<p class="foot s2 after">Beginne dein Training erst dort. Safari und die installierte App speichern getrennt.</p>`:''}
-<div style="height:26px"></div>${rows([row('Alle Daten löschen','',{a:'wipe',c:'red'})])}<p class="foot s2 after">Körpermodell: MakeHuman-Projekt, CC0.</p>`;
+<div style="height:26px"></div>${rows([row('Alle Daten löschen','',{a:'wipe',c:'red'})])}<p class="foot s2 after">Körpermodell: MakeHuman-Projekt, CC0. Gesichtserkennung: BlazeFace von Google, Apache 2.0.</p>`;
 
-const render=()=>{app.classList.remove('in');const full=W?.scr||(running&&S.run);const rn=$('run');rn.hidden=!full;document.body.style.overflow=full?'hidden':'';if(full){shut();rn.innerHTML=W?.scr==='test'?testView():W?.scr==='done'?doneView():unitView();rn.scrollTop=0;rn.querySelectorAll('canvas[data-fig]').forEach(paint)}else rn.innerHTML='';
+const render=()=>{app.classList.remove('in');const full=W?.scr||(running&&S.run);const rn=$('run');rn.hidden=!full;document.body.style.overflow=full?'hidden':'';if(full){if($('sheet').open)shut();rn.innerHTML=W?.scr==='test'?testView():W?.scr==='done'?doneView():unitView();rn.scrollTop=0;live();rn.querySelectorAll('canvas[data-fig]').forEach(paint)}else rn.innerHTML='';
  app.innerHTML=EX[view]?exercise(view):view==='verlauf'?hist():view==='wissen'?know():view==='einstellungen'?keep():home();
  $('tabs').innerHTML='<div class="glass">'+TABS.map(([k,t])=>`<button data-a="tab" data-x="${k}"${(EX[view]?'training':view)===k?' aria-current="page"':''}>${ic(IC[k])}${t}</button>`).join('')+'</div>';if(!full)app.querySelectorAll('canvas[data-fig]').forEach(paint);chart();onS()};
 const onS=()=>$('nav')?.classList.toggle('on',scrollY>38);
 
+const meSheet=()=>{const m=S.me||{},opt=(id,l,o,v)=>`<label class="row" for="${id}"><span class="m">${l}</span><select id="${id}">${o.map(([k,t])=>`<option value="${k}"${String(v||'')===k?' selected':''}>${t}</option>`).join('')}</select>${UPD}</label>`,inp=(id,l,u,v,ph)=>`<label class="row" for="${id}"><span class="m">${l}</span><input class="ri" id="${id}" type="number" inputmode="numeric" value="${v||''}" placeholder="${ph}"><span class="s2" style="width:24px">${u}</span></label>`;
+ sheet('Persönliche Angaben',rows([opt('m-sex','Geschlecht',[['','Keine Angabe'],['f','Weiblich'],['m','Männlich'],['d','Divers']],m.sex),inp('m-year','Geburtsjahr','',m.year,'1980'),inp('m-cm','Größe','cm',m.cm,'175'),inp('m-kg','Gewicht','kg',m.kg,'75')])+'<h2 class="sec">Training</h2>'+rows([opt('m-exp','Erfahrung',[['','Keine Angabe'],['neu','Einsteiger'],['etwas','Etwas geübt'],['viel','Regelmäßig']],m.exp),opt('m-days','Einheiten pro Woche',[['3','3'],['2','2']],String(m.days||3))])+`<p id="merr" role="alert" class="foot after" style="color:var(--red)"></p><p class="foot s2 after">Alles ist freiwillig und bleibt auf diesem iPhone.</p><h2 class="sec">Wofür die Angaben dienen</h2>${pl(['<b class="hl">Geschlecht, Alter, Erfahrung:</b> empfohlener Einstieg und Einordnung deiner Werte.','<b class="hl">Gewicht:</b> zeigt, wie viel Kilogramm deine Arme je Variante tragen.','<b class="hl">Größe:</b> passt die Höhe der Auflage für Hände oder Füße an.','<b class="hl">Einheiten pro Woche:</b> bestimmt die Pausentage.','Deine Satzvorgaben kommen immer aus deinem eigenen Test. Er sagt mehr aus als Durchschnittswerte.'])}`,`<button class="round press" data-a="meOk" aria-label="Fertig" style="background:var(--btn);color:#fff">${sy('ok')}</button>`)};
+const placeSheet=ok=>sheet('iPhone platzieren',`<section class="card" style="padding:8px"><img src="img/kamera.webp" alt="iPhone liegt mit dem Bildschirm nach oben zwischen den Händen, unter dem Gesicht" style="display:block;width:100%"></section><div style="height:14px"></div>${nl(['Lege das iPhone flach hin, Bildschirm nach oben, zwischen deine Hände und unter dein Gesicht.','Geh in die Startposition und halte kurz still. Ein Ton sagt dir, dass es losgeht.','Senke dich ab, bis dein Gesicht nah am iPhone ist, und drück dich wieder hoch. Erst dann zählt die Wiederholung.'])}<p class="foot s2 after">Achte auf Abstand, damit du das iPhone nicht berührst. Gut ist ein heller Raum ohne Lampe direkt über dir. Bei Händen auf einer Kante liegt das iPhone dort oben.</p>${ok?`<div style="height:20px"></div><button class="btn" data-a="placeOk">Verstanden</button>`:''}`);
+
 /* ---------- Aktionen ---------- */
+const upd=()=>{const c=$('cnt');if(!c||!W)return;const goal=W.ph==='run'&&running&&S.run?S.run.target:0,rest=goal-W.n;c.textContent=goal?(rest>0?rest:'+'+(-rest)):W.n;const l=$('lab');if(l)l.textContent=goal?(rest>0?(rest===1?'noch eine':'noch'):'Ziel geschafft'):(W.n===1?'Wiederholung':'Wiederholungen')};
+const rep=()=>{const goal=running&&S.run?S.run.target:0;W.n++;W.last=Date.now();upd();const rest=goal-W.n;
+ if(goal&&rest<=0){beep(1040,.35);if(S.run.sets.length<SETS-1){say(rest===0?'Satz geschafft. Pause.':W.n);const n=W.n;camStop();return setTimeout(()=>{if(running&&S.run?.phase==='set'&&W?.ph==='run')addSet(n)},250)}say(rest===0?'Ziel geschafft. Weiter, solange es sauber geht.':W.n)}
+ else{beep(660,.07);say(goal?rest:W.n)}};
+const toRev=()=>{camStop();W.ph='rev';W.cam=null;render()};
+const startCount=()=>{W=W&&W.scr==='test'?W:{};W.ph='run';W.n=0;W.last=Date.now();W.cam=null;audio();sayInit();awake(true);
+ if(S.cnt.mode!=='cam')return render();
+ W.cam='start';const w=W;render();
+ camStart((ev,f)=>{if(W!==w||w.ph!=='run')return;
+  if(ev==='error'){camStop();w.cam='err';w.err='Die Erkennung ließ sich nicht starten. Zähle diesmal mit Tippen.';return render()}
+  if(w.cam==='start'){w.cam='find';w.fs=Date.now();render()}
+  if(ev==='ready'){w.cam='on';w.last=Date.now();beep(880,.3);say('Los');render()}
+  else if(ev==='rep')rep();
+  const h=$('hint');if(h&&w.cam==='find'&&Date.now()-w.fs>7000)h.textContent=f?'Gesicht erkannt. Halte kurz still. Ist dein Gesicht zu nah, streck die Arme ganz.':'Noch kein Gesicht erkannt. Rücke das iPhone unter dein Gesicht und sorge für mehr Licht.';
+  $('live')?.classList.toggle('see',!!f)
+ }).then(()=>{if(W===w&&cam)live()}).catch(e=>{if(W!==w)return;camStop();w.cam='err';w.err=e.name==='NotAllowedError'?(hosted?'Der Zugriff wurde nicht erlaubt. Du kannst ihn in den iPhone-Einstellungen für diese App oder Safari freigeben.':'In dieser Ansicht ist die Kamera nicht freigegeben. In der installierten App fragt das iPhone danach.'):'Es wurde keine Kamera gefunden.';render()})};
+const live=()=>{const l=$('live');if(l&&cam?.video&&cam.video.parentNode!==l){l.append(cam.video);cam.video.play().catch(()=>{})}};
+
 const snap=e=>undo={ex:e,plan:S.plans[e]?{...S.plans[e]}:null,log:S.log.slice(),reached:S.reached.slice()};
 const openTest=(v,g,start)=>{running=false;W={scr:'test',ph:'intro',v,g,start,goalTest:!start&&S.plans[V[v][0]]&&nextKind(S.plans[V[v][0]])!=='check',n:0};render()};
 const startPlan=(v,g,n)=>{const e=V[v][0];S.plans[e]={v,g,cur:Math.max(1,n),start:n,since:0,miss:0,ts:Date.now()};S.run=S.run?.ex===e?null:S.run};
@@ -318,9 +413,10 @@ const finishTest=force=>{const{v,g,n,start}=W,e=V[v][0],low=isT(v)?5:3;awake(fal
  let hit;if(start){hit=n>=g;if(!hit){startPlan(v,g,n);S.plans[e].ts=S.log[S.log.length-1].ts}}else hit=applyTest(S.plans[e],n);
  if(hit){S.reached.push({v,g,ts:Date.now()});S.plans[e]=null;if(S.run?.ex===e)S.run=null}else S.plans[e].cur=Math.max(1,S.plans[e].cur);
  save();const p=S.plans[e];view=e;W={scr:'done',ex:e,v,g,n,test:1,goal:hit,msg:hit?'':start?`Dein Plan steht: etwa ${wk(ahead(p).length)} bis zum Ziel.`:`Der Plan ist angepasst: noch etwa ${wk(ahead(p).length)}.`};render()};
-const addSet=n=>{const u=S.run;u.sets.push(n);W=null;if(u.sets.length>=SETS)u.phase='fb';else{u.phase='rest';u.dur=(S.rest[u.ex]||EX[u.ex].rest)*1000;u.end=Date.now()+u.dur}save();render()};
-const bump=d=>{W=W||{};W.n=Math.max(0,Math.min(999,(W.n??S.run?.target??0)+d));$('cnt').textContent=W.n};
+const addSet=n=>{camStop();const u=S.run;u.sets.push(n);W=null;if(u.sets.length>=SETS)u.phase='fb';else{u.phase='rest';u.dur=(S.rest[u.ex]||EX[u.ex].rest)*1000;u.end=Date.now()+u.dur}save();render()};
+const bump=d=>{W=W||{};W.n=Math.max(0,Math.min(999,(W.n??S.run?.target??0)+d));W.last=Date.now();upd()};
 const doImport=t=>{let o=null;try{o=valid(JSON.parse(t))}catch(e){}if(!o){$('rmsg').textContent='Das ist keine gültige Sicherung dieser App.';return}shut();ask('Sicherung einspielen?',`Sie enthält ${o.log.length} Einträge und ersetzt die Daten auf diesem Gerät.`,'Ersetzen',()=>{S=o;undo=null;save();go('training')})};
+const withPlace=f=>S.cnt.mode==='cam'&&!S.cnt.seen?placeSheet(true):f();
 const A={
  tab:x=>{awake(false);shut();go(x,EX[view]&&0)},open:x=>go(x,1),hx:x=>{histEx=x;render()},close:shut,
  play:()=>{playing=!playing;document.querySelectorAll('canvas[data-fig]').forEach(paint);document.querySelectorAll('[data-a=play]').forEach(b=>{b.innerHTML=playIcon();b.setAttribute('aria-label',playing?'Animation anhalten':'Animation abspielen')})},
@@ -330,12 +426,15 @@ const A={
  custom:()=>{const g=Math.floor(+$('cg').value),v=$('cv').value;if(!(g>=1&&g<=999)){$('cerr').textContent='Gib eine Zahl von 1 bis 999 ein.';return}shut();A.goal(v,g)},
  goal:(x,g)=>{const n=()=>openTest(x,g,true);if(S.safe)n();else ask('Kurzer Gesundheitscheck','Hast du eine Herz-, Stoffwechsel- oder Nierenerkrankung oder Beschwerden wie Brustschmerz oder Schwindel? Hol dir dann zuerst ärztliche Freigabe.','Keine Beschwerden',()=>{S.safe=true;save();n()})},
  nextGoal:(x,g)=>{const same=W.v===x,n=W.n,e=V[x][0];if(!same)return openTest(x,g,true);snap(e);if(n>=g){S.reached.push({v:x,g,ts:Date.now()});save();W={scr:'done',ex:e,v:x,g,n,goal:true};return render()}startPlan(x,g,n);save();go(e)},
- test:x=>{const p=S.plans[x];openTest(p.v,p.g,false)},cancelTest:()=>{awake(false);go(V[W.v][0])},
- testGo:()=>{audio();awake(true);W.ph=isT(W.v)?'prep':'run';W.end=Date.now()+5000;render()},
- tapc:()=>{bump(1);beep(660,.06)},tm:()=>bump(-1),tp:()=>bump(1),testStop:()=>{W.n=Math.floor((Date.now()-W.t0)/1000);W.ph='review';beep(520,.3);render()},testSave:()=>finishTest(false),force:()=>finishTest(true),
+ test:x=>{const p=S.plans[x];openTest(p.v,p.g,false)},cancelTest:()=>{camStop();awake(false);go(V[W.v][0])},
+ testGo:()=>{audio();awake(true);if(!isT(W.v)){if(isPush(W.v))return withPlace(startCount);W.ph='run';W.last=Date.now();return render()}W.ph='prep';W.end=Date.now()+5000;render()},
+ tapc:()=>rep(),tm:()=>bump(-1),tp:()=>bump(1),testStop:()=>{W.n=Math.floor((Date.now()-W.t0)/1000);W.ph='review';beep(520,.3);render()},testSave:()=>finishTest(false),force:()=>finishTest(true),
  unit:x=>{audio();const show=()=>{awake(true);running=true;W=null;render()};if(S.run&&S.run.ex===x)return show();const mk=()=>{const p=S.plans[x];S.run={kind:'unit',ex:x,v:p.v,target:target(p.v,p.cur),sets:[],phase:'warm',end:0};save();show()};if(S.run&&S.run.sets.length)return ask('Andere Einheit verwerfen?',`Du hast noch eine angefangene Einheit ${EX[S.run.ex].n}.`,'Verwerfen und starten',mk,1);mk()},
- pauseUnit:()=>{const e=S.run.ex;awake(false);if(!S.run.sets.length)S.run=null;save();go(e)},warmOk:()=>{S.run.phase='set';save();render()},
- um:()=>bump(-1),up:()=>bump(1),setOk:()=>{audio();addSet(W?.n??S.run.target)},holdGo:()=>{audio();W={ph:'prep',end:Date.now()+5000};render()},
+ pauseUnit:()=>{camStop();const e=S.run.ex;awake(false);if(!S.run.sets.length)S.run=null;save();go(e)},warmOk:()=>{S.run.phase='set';save();render()},
+ cGo:()=>withPlace(startCount),cEnd:()=>{if(!running&&W.n>0){return toRev()}if(running&&W.n>=S.run.target)return addSet(W.n);toRev()},tapMode:()=>{camStop();W.cam=null;W.last=Date.now();render()},early:()=>{W={ph:'rev',n:Math.max(0,S.run.target-1)};render()},revOk:()=>addSet(W.n),
+ cmode:x=>{S.cnt.mode=x;save();render()},camT:()=>{S.cnt.mode=S.cnt.mode==='cam'?'tap':'cam';save();render()},sayT:()=>{S.cnt.say=!S.cnt.say;save();render()},place:()=>placeSheet(),placeOk:()=>{S.cnt.seen=true;save();shut();startCount()},
+ fix:()=>{const u=S.run,k=u.sets.length-1;let n=u.sets[k];sheet('Satz '+(k+1)+' ändern',`<section class="card pad" style="text-align:center">${stp('fm','fp','Weniger','Mehr',`<span class="big rnd num" id="fx">${n}</span>`)}</section>`,`<button class="round press" data-a="fixOk" aria-label="Fertig" style="background:var(--btn);color:#fff">${sy('ok')}</button>`)},fm:()=>{$('fx').textContent=Math.max(0,+$('fx').textContent-1)},fp:()=>{$('fx').textContent=Math.min(999,+$('fx').textContent+1)},fixOk:()=>{const u=S.run;u.sets[u.sets.length-1]=+$('fx').textContent;save();$('sheet').close();render()},
+ me:()=>meSheet(),meOk:()=>{const g=(i,l,a,b)=>{const t=$(i).value.trim();if(!t)return 0;const n=Math.round(+t);if(!(n>=a&&n<=b))throw`${l}: Gib einen Wert von ${a} bis ${b} ein.`;return n},y=new Date().getFullYear();try{S.me={sex:$('m-sex').value,year:g('m-year','Geburtsjahr',y-110,y-5),cm:g('m-cm','Größe',100,230),kg:g('m-kg','Gewicht',25,300),exp:$('m-exp').value,days:+$('m-days').value}}catch(e){$('merr').textContent=e;$('merr').scrollIntoView({block:'center'});return}save();shut();render()},setOk:()=>{audio();addSet(S.run.target)},holdGo:()=>{audio();W={ph:'prep',end:Date.now()+5000};render()},
  holdStop:()=>{if(W.ph==='prep'){W=null;return render()}addSet(Math.floor((Date.now()-W.t0)/1000))},
  'r-':()=>{S.run.end-=15000;save()},'r+':()=>{S.run.end+=15000;S.run.dur=Math.max(S.run.dur||0,S.run.end-Date.now());save()},restEnd:()=>{audio();S.run.phase='set';W=null;save();render()},
  fb:x=>{const u=S.run,e=u.ex,p=S.plans[e],fb=+x;snap(e);S.log.push({ts:Date.now(),v:u.v,k:'unit',sets:u.sets,t:u.target,fb});const before=target(p.v,p.cur);applyUnit(p,u.sets,u.target,fb);S.run=null;running=false;save();awake(false);const a=ahead(p)[0],now=target(p.v,p.cur);view=e;W={scr:'done',ex:e,v:u.v,sets:u.sets,msg:a.k==='goal'?'Das Ziel ist in Reichweite. Als Nächstes kommt der Zieltest.':a.k==='check'?'Als Nächstes prüft ein Kontrolltest, wo du stehst.':now>before?`Beim nächsten Mal: 3 × ${amt(p.v,now)}.`:now<before?`Wir gehen einen Schritt zurück: 3 × ${amt(p.v,now)}.`:`Beim nächsten Mal noch einmal 3 × ${amt(p.v,now)}.`};render()},
@@ -353,13 +452,13 @@ document.addEventListener('change',async ev=>{const t=ev.target;if(t.dataset.res
 
 /* ---------- Uhr: rechnet mit echter Zeit, übersteht den Sperrbildschirm ---------- */
 let lastB=-1;
-setInterval(()=>{const c=$('clock');if(!c)return;const n=Date.now();
+setInterval(()=>{const c=$('clock');if(W?.ph==='run'&&W.cam==='on'&&W.n>0&&Date.now()-W.last>12000&&!$('sheet').open)return toRev();if(!c)return;const n=Date.now();
  if(W?.ph==='prep'){const s=Math.ceil((W.end-n)/1000);if(s<=0){beep(1040,.35);W.t0=W.end;W.ph=W.scr==='test'?'run':'hold';lastB=-1;return render()}if(s!==lastB){lastB=s;c.textContent=s;if(s<=3)beep(660,.08)}}
  else if(W?.scr==='test'&&W.ph==='run')c.textContent=Math.floor((n-W.t0)/1000);
  else if(W?.ph==='hold'){const u=S.run,s=Math.floor((n-W.t0)/1000),l=u.target-s,last=u.sets.length===SETS-1;if(l<=0&&!last){beep(1040,.4);return addSet(u.target)}c.textContent=l>0?l:s;if(l<=0&&!W.over){W.over=1;beep(1040,.4);$('lbl').textContent='Ziel geschafft. Halte weiter, solange du Reserve hast.';$('sub').textContent='Sekunden gehalten'}}
  else if(running&&S.run?.phase==='rest'){const ms=S.run.end-n,s=Math.ceil(ms/1000);if(s<=0){beep(1040,.4);S.run.phase='set';W=null;save();return render()}c.textContent=mmss(s);$('arc').setAttribute('stroke-dasharray',`${Math.max(0,Math.min(100,100*ms/(S.run.dur||120000)))} 100`);if(s!==lastB){lastB=s;if(s<=3)beep(660,.08)}}
 },100);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(running||W?.scr==='test'))awake(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam&&W?.ph==='run'){camStop();if(W.n>0)toRev();else{W.cam=null;W.ph=W.scr==='test'?'intro':undefined;render()}}if(!document.hidden&&(running||W?.scr==='test'))awake(true)});
 addEventListener('hashchange',()=>{const v=fromHash();if(v!==view)go(v)});
 addEventListener('resize',chart);addEventListener('scroll',onS,{passive:true});
 render();requestAnimationFrame(loop);

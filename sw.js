@@ -1,7 +1,7 @@
 // Hält die App vollständig offline verfügbar. Bei Änderungen die Versionsnummer erhöhen.
-const C = 'drei-uebungen-2';
+const C = 'drei-uebungen-3';
 const V = ['pu60', 'pukn', 'pu30', 'pu', 'pf30', 'pf60', 'chair', 'sq', 'spl', 'plkn', 'pl'];
-const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'zaehler.js', 'img/kamera.webp',
   ...V.flatMap(v => [`img/${v}.webp`, `img/t-${v}.webp`])];
 
 self.addEventListener('install', e => {
