@@ -1,6 +1,7 @@
 // Hält die App vollständig offline verfügbar. Bei Änderungen die Versionsnummer erhöhen.
-const C = 'drei-uebungen-5';
-const V = ['pu60', 'pukn', 'pu30', 'pu', 'pf30', 'pf60', 'chair', 'sq', 'spl', 'plkn', 'pl'];
+const C = 'drei-uebungen-6';
+const V = ['pu60', 'pukn', 'pu30', 'pu', 'pf30', 'pf60', 'chair', 'sq', 'spl', 'plkn', 'pl',
+  'kz50', 'kz40', 'kz30', 'kz20', 'kz10', 'kz'];
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'zaehler.js', 'img/kamera.webp',
   ...V.flatMap(v => [`img/${v}.webp`, `img/t-${v}.webp`])];
 
