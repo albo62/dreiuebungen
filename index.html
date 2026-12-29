@@ -422,6 +422,13 @@ const chart=()=>{const s=$('chart');if(!s)return;const v=s.dataset.v,d=S.log.fil
 
 /* Wissen */
 const blk=(t,a,b)=>`<h2 class="sec">${t}</h2><section class="card pad"><p>${a}</p><p class="sub s2" style="margin-top:12px;padding-top:12px;border-top:.5px solid var(--sep)"><b class="hl" style="color:var(--label)">In der App:</b> ${b}</p></section>`;
+// Bei jeder Änderung Nummer und Datum anpassen
+const VER='1.9',VDATE='29. Dezember 2026';
+const USED=[['Claude von Anthropic','Hilfe beim Programmieren und bei den Bildern','https://claude.com/claude-code'],
+['MakeHuman','Körpermodell der Figuren, Lizenz CC0','https://static.makehumancommunity.org/about/license.html'],
+['Blender','Rendern der Klimmzug-Bilder, Lizenz GNU GPL','https://www.blender.org/about/license/'],
+['BlazeFace (MediaPipe) von Google','Gesichtserkennung für den Liegestütz-Zähler, Lizenz Apache 2.0','https://www.apache.org/licenses/LICENSE-2.0'],
+['Decathlon','Zugkraft und Farben der Domyos-Bänder, Farbtöne angenähert','https://www.decathlon.de/p/fitness-band-50-kg-dunkelblau/360553/c246c227m8928221']];
 const know=()=>`${bar('Wissen')}<p class="s2" style="padding:0 4px">Was die Forschung zum Trainingsaufbau sagt und was die App daraus macht.</p>
 ${blk('Anzahl der Sätze',`Zwei bis drei Sätze pro Übung und Einheit steigern die Kraft. Für Muskelaufbau hilft mehr: ab etwa zehn Sätzen pro Muskelgruppe und Woche${r('acsm')}. Auch für die Kraft bringen mehr Wochensätze etwas mehr, der Unterschied ist aber klein${r('ral')}.`,'Drei Sätze je Einheit, also neun pro Woche bei drei Einheiten. Bei Klimmzügen sind es sechs.')}
 ${blk('Anzahl der Wiederholungen',`Muskeln wachsen mit leichten und schweren Lasten ähnlich gut. Für Maximalkraft sind schwere Lasten besser${r('lop')}. Für Kraftausdauer empfahl das ältere Papier über 15 Wiederholungen${r('acs9')}; das neue sieht dafür zu wenig Daten${r('acsm')}. Bis zum Versagen zu gehen, bringt keinen verlässlichen Vorteil${r('acsm')}.`,'Etwa 70 % deines Maximums je Satz. Statt immer mehr Wiederholungen kommen schwerere Varianten dazu.')}
@@ -438,7 +445,10 @@ ${blk('Griffkraft',`Inaktive Studenten verbesserten ihre Klimmzüge am stärkste
 ${blk('Unfälle',`In US-Notaufnahmen waren Stürze die häufigste Ursache bei Klimmzugstangen, vor Schlägen durch die Stange. Fast die Hälfte der Verletzungen traf Kopf und Gesicht${r('kun')}.`,'Vor jeder Einheit Stange und Band prüfen und den Boden darunter frei halten.')}
 <p class="foot s2 after">Die genauen Werte der App (70 %, 4 %, sechs Einheiten, Reihenfolge im Gesamttraining, Bandstufen, Verteilung auf die Woche) sind vorsichtige Festlegungen innerhalb dieser Spannen. Sie wurden so nicht direkt untersucht. Das gilt auch für den empfohlenen Einstieg und für Technikhinweise ohne Quellenziffer. Krafttraining gilt für gesunde Erwachsene jeden Alters als sicher${r('acsm')}.</p>
 <h2 class="sec">Wann du aufhören solltest</h2>${STOP}<p class="foot s2 after">Die App ersetzt keine ärztliche Beratung. Viele Studien sind klein und wurden mit jungen Erwachsenen gemacht.</p>
-<h2 class="sec">Quellen</h2><ol class="card rows">${SRC.map((s,i)=>`<li><div class="row"><span class="s2 num" style="width:22px">${i+1}</span><span class="m"><a href="${s[3]}" target="_blank" rel="noopener">${s[1]}</a><br><span class="sub s2">${s[2]}</span></span></div></li>`).join('')}</ol>`;
+<h2 class="sec">Quellen</h2><ol class="card rows">${SRC.map((s,i)=>`<li><div class="row"><span class="s2 num" style="width:22px">${i+1}</span><span class="m"><a href="${s[3]}" target="_blank" rel="noopener">${s[1]}</a><br><span class="sub s2">${s[2]}</span></span></div></li>`).join('')}</ol>
+<h2 class="t2" id="impressum" style="padding:32px 4px 0">Impressum</h2>
+<h2 class="sec">Angaben zur App</h2>${rows([row('Autor','Albert Borucki'),row('Version',VER),row('Stand',VDATE)])}
+<h2 class="sec">Verwendete Programme und Daten</h2><ul class="card rows">${USED.map(u=>`<li><div class="row"><span class="m"><a href="${u[2]}" target="_blank" rel="noopener">${u[0]}</a><br><span class="sub s2">${u[1]}</span></span></div></li>`).join('')}</ul><p class="foot s2 after">Die wissenschaftlichen Quellen stehen in der Liste darüber.</p>`;
 
 /* Einstellungen */
 const alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
