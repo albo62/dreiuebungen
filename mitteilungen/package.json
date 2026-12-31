@@ -1,0 +1,8 @@
+{
+  "name": "drei-uebungen-mitteilungen",
+  "private": true,
+  "type": "module",
+  "description": "Versendet die Trainings-Mitteilungen der App „Drei Übungen“",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
