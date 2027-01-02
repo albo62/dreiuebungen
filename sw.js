@@ -1,5 +1,5 @@
 // Hält die App vollständig offline verfügbar. Bei Änderungen die Versionsnummer erhöhen.
-const C = 'drei-uebungen-14';
+const C = 'drei-uebungen-15';
 // Stimmen liegen getrennt, damit sie nicht bei jeder neuen Version erneut geladen werden. Bei neuen Aufnahmen die Nummer erhöhen.
 const CS = 'drei-uebungen-stimmen-2';
 const STIMMEN = ['lena', 'clara', 'marie', 'jonas', 'viktor', 'felix'].map(v => `stimmen/${v}.bin`);
